@@ -12,6 +12,11 @@ source, url, out = sys.argv[1], sys.argv[2], sys.argv[3]
 known = set()
 if len(sys.argv) > 4:
     known = {l.strip() for l in open(sys.argv[4]) if l.strip()}
+# map every padding variant (UPC-12 / EAN-13 / GTIN-14, with or without leading zeros) to the store's own form
+variant = {}
+for e in known:
+    for v in (e, e.lstrip("0"), e.zfill(12), e.zfill(13), e.zfill(14)):
+        variant.setdefault(v, e)
 NUT = ["energy-kcal_100g", "fat_100g", "saturated-fat_100g", "trans-fat_100g", "carbohydrates_100g", "sugars_100g",
        "added-sugars_100g", "fiber_100g", "proteins_100g", "salt_100g", "sodium_100g"]
 req = urllib.request.Request(url, headers={"User-Agent": "colombia-product-db/1.0 (github.com/Rodantmat/colombia-product-db)"})
@@ -28,7 +33,8 @@ with urllib.request.urlopen(req, timeout=120) as resp, gzip.open(out, "wt", enco
         if not code:
             continue
         co = "en:colombia" in (p.get("countries_tags") or [])
-        if not (co or code.startswith("770") or code in known):
+        store_code = variant.get(code) or variant.get(code.lstrip("0")) or variant.get(code.zfill(13)) if known else None
+        if not (co or code.startswith("770") or store_code):
             continue
         nm = p.get("nutriments") or {}
         imgs = []
@@ -53,7 +59,7 @@ with urllib.request.urlopen(req, timeout=120) as resp, gzip.open(out, "wt", enco
                             imgs.append(u)
                         break
         rec = {
-            "source": source, "source_sku_id": code, "source_product_id": code, "ean": code,
+            "source": source, "source_sku_id": code, "source_product_id": code, "ean": store_code or code,
             "name": p.get("product_name_es") or p.get("product_name") or None,
             "brand": (p.get("brands") or "").split(",")[0].strip() or None,
             "categories": p.get("categories_tags") or [],
