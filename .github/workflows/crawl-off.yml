@@ -23,21 +23,26 @@ jobs:
             url: https://static.openpetfoodfacts.org/data/openpetfoodfacts-products.jsonl.gz
     steps:
       - uses: actions/checkout@v4
-      - name: Known barcodes from latest store crawl
+      - name: Known barcodes from ALL store crawls (every raw-* release)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG=$(gh release list --limit 50 --json tagName -q '[.[] | select(.tagName|startswith("raw-"))][0].tagName')
-          mkdir -p raw && gh release download "$TAG" -D raw -p "*.jsonl.gz" || true
+          mkdir -p raw
+          for TAG in $(gh release list --limit 200 --json tagName -q '.[] | select(.tagName|startswith("raw-")) | .tagName'); do
+            gh release download "$TAG" -D "raw/$TAG" -p "*.jsonl.gz" || true
+          done
           python - <<'PY'
           import gzip, json, glob
           s=set()
-          for f in glob.glob('raw/*.jsonl.gz'):
+          for f in glob.glob('raw/*/*.jsonl.gz'):
+              if any(x in f for x in ('/off.', '/obf.', '/opf.', '/opff.')):
+                  continue
               for l in gzip.open(f,'rt'):
-                  e=json.loads(l).get('ean')
-                  if e: s.add(e)
+                  e=(json.loads(l.replace('\\u0000','')).get('ean') or '').strip()
+                  if e.isdigit() and 8 <= len(e) <= 14:
+                      s.add(e)
           open('eans.txt','w').write('\n'.join(sorted(s)))
-          print(len(s),'known barcodes')
+          print(len(s),'known store barcodes')
           PY
       - name: Stream ${{ matrix.id }} dump
         run: python crawler/off.py "${{ matrix.id }}" "${{ matrix.url }}" "${{ matrix.id }}.jsonl.gz" eans.txt

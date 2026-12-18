@@ -1,0 +1,42 @@
+name: crawl-usda
+# USDA FoodData Central Branded Foods (CC0) matched to our barcodes - monthly.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "13 10 3 * *"
+permissions:
+  contents: write
+jobs:
+  usda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Known barcodes from ALL store crawls (every raw-* release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p raw
+          for TAG in $(gh release list --limit 200 --json tagName -q '.[] | select(.tagName|startswith("raw-")) | .tagName'); do
+            gh release download "$TAG" -D "raw/$TAG" -p "*.jsonl.gz" || true
+          done
+          python - <<'PY'
+          import gzip, json, glob
+          s=set()
+          for f in glob.glob('raw/*/*.jsonl.gz'):
+              if any(x in f for x in ('/off.', '/obf.', '/opf.', '/opff.')):
+                  continue
+              for l in gzip.open(f,'rt'):
+                  e=(json.loads(l.replace('\\u0000','')).get('ean') or '').strip()
+                  if e.isdigit() and 8 <= len(e) <= 14:
+                      s.add(e)
+          open('eans.txt','w').write('\n'.join(sorted(s)))
+          print(len(s),'known store barcodes')
+          PY
+      - run: python crawler/usda.py eans.txt usda.jsonl.gz
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="raw-$(date -u +%Y%m%d)-${{ github.run_id }}"
+          gh release create "$TAG" usda.jsonl.gz usda.jsonl.gz.stats.json --title "$TAG" --notes "USDA FoodData Central Branded Foods matched by GTIN (CC0)"
