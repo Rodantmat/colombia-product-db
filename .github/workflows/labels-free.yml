@@ -1,9 +1,7 @@
 name: labels-free
-# Free-tier Gemini label reading (project cpdb-free, no billing). Runs daily right after Google's daily reset (midnight Pacific).
+# DISABLED (manual only). Free-tier Gemini label reading (project cpdb-free, no billing). Runs daily right after Google's daily reset (midnight Pacific).
 on:
-  workflow_dispatch:
-  schedule:
-    - cron: "15 8 * * *"
+  workflow_dispatch:   # schedule removed 2026-12-18: owner decided label reading must not use Gemini (own OCR instead)
 permissions:
   contents: write
 concurrency:
