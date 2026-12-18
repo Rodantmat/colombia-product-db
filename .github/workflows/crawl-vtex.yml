@@ -1,0 +1,79 @@
+name: crawl-vtex
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated source ids to crawl (blank = all VTEX sources that answer)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "17 7 * * 1"   # weekly refresh, Monday 07:17 UTC
+permissions:
+  contents: write
+concurrency:
+  group: crawl-vtex
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - id: p
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+        run: python crawler/probe.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe-report
+          path: probe_report.json
+  crawl:
+    needs: probe
+    if: ${{ needs.probe.outputs.matrix != '{"include":[]}' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJson(needs.probe.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - name: Crawl ${{ matrix.id }}
+        run: python crawler/vtex.py "${{ matrix.id }}" "${{ matrix.base }}" "${{ matrix.id }}.jsonl.gz"
+      - name: Upload to release raw-${{ github.run_id }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="raw-$(date -u +%Y%m%d)-${{ github.run_id }}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "Raw crawl, run ${{ github.run_id }}" || true
+          gh release upload "$TAG" "${{ matrix.id }}.jsonl.gz" "${{ matrix.id }}.jsonl.gz.stats.json" --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stats-${{ matrix.id }}
+          path: ${{ matrix.id }}.jsonl.gz.stats.json
+  summarize:
+    needs: [probe, crawl]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: Commit stats
+        run: |
+          mkdir -p docs/stats
+          python - <<'PY'
+          import json, glob, datetime
+          rows=[json.load(open(p)) for p in glob.glob('art/stats-*/*.json')]
+          probe=json.load(open('art/probe-report/probe_report.json')) if glob.glob('art/probe-report/probe_report.json') else []
+          out={"run_id":"${{ github.run_id }}","at":datetime.datetime.utcnow().isoformat(timespec='seconds')+'Z',"sources":rows,"probe":probe,
+               "total_skus":sum(r.get('skus',0) for r in rows),"total_with_ean":sum(r.get('with_ean',0) for r in rows)}
+          json.dump(out,open('docs/stats/latest_vtex.json','w'),indent=1,ensure_ascii=False)
+          with open('docs/stats/history.jsonl','a') as f: f.write(json.dumps(out,ensure_ascii=False)+'\n')
+          PY
+          git config user.name "cpdb-bot"; git config user.email "actions@users.noreply.github.com"
+          git add docs/stats && git commit -m "stats: vtex run ${{ github.run_id }}" && git pull --rebase && git push || echo "nothing to commit"
