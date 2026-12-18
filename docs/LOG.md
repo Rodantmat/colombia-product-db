@@ -27,3 +27,12 @@
 ## 2026-12-18 19:41 UTC
 - Additives dictionary: reference/additives.json (727 E/INS additives from OFF taxonomy, ODbL) with es/en/fr/pt synonyms, classes, vegan flags, EFSA date/ADI and overexposure risk (38 high, 14 moderate, 13 no). loader/load_reference.py -> cpdb.additives; added as a step in Alphadog cpdb-load.
 - Seal engine v1 (DB views): cpdb.nutrition_100 (normalizes OFF + label-read nutrition), cpdb.seals, cpdb.seals_final (adds infant-formula exemption and seal list). 1,677 products computable: sodio 507, azúcares 640, grasas saturadas 649, trans 35, edulcorante 83. Check vs label-read seals (53 products): sodium 45/53, sugars 45/50, sat fat 37/47 agree; most mismatches are exempt products or photos without the front panel. TODO: natural/minimally-processed exemptions, per-serving -> per-100 conversion, free vs total sugars.
+
+## 2026-12-18 20:46 UTC — owner request: diets / allergies / intolerances / conditions
+- Owner asked (15:37 Bogotá): every product gets the diets it fits, allergies and intolerances (two layers), and diseases/syndromes
+  incl. skin conditions for personal care; account settings so the flags always show.
+- Built scoring/flags.py (rules v1, Spanish-first + INCI): 40 diets/preferences, 26 allergies (food + cosmetic), 16 intolerances,
+  30 conditions. loader/flags_job.py -> cpdb.product_flags, cpdb.profile_options, cpdb.user_profiles, cpdb.profile_warnings(ean,user).
+  Health conditions gated by health_consent (Ley 1581/2012 sensitive data). Spec in docs/PROFILES.md.
+- nutrition_100 fixes: liquid/solid from package size in the name; honey/syrup/juice products use total sugars as free sugars.
+- off.py now also keeps traces_tags, labels_tags, ingredients_analysis_tags, categories_tags (used by flags).
