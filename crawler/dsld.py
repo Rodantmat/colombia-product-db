@@ -55,12 +55,27 @@ def src(x):
     return x.get("_source", x) if isinstance(x, dict) else {}
 
 
+def total(j):
+    t = (j or {}).get("total") if isinstance(j, dict) else None
+    return t.get("value", 0) if isinstance(t, dict) else (t or 0)
+
+
 def brands():
+    """browse-brands returns one hit per label; Elasticsearch caps paging at 10,000, so prefixes with more
+    labels are split into longer prefixes until each fits."""
     seen = set()
-    for c in "abcdefghijklmnopqrstuvwxyz0123456789":
+    alphabet = "abcdefghijklmnopqrstuvwxyz0123456789"
+    queue = list(alphabet)
+    while queue:
+        pre = queue.pop(0)
         frm = 0
         while True:
-            j = get("/browse-brands", method="by_letter", q=c, size=1000, **{"from": frm})
+            j = get("/browse-brands", method="by_letter", q=pre, size=1000, **{"from": frm})
+            if frm == 0 and total(j) > 9500 and len(pre) < 4 and \
+                    total(get("/browse-brands", method="by_letter", q=pre + "a", size=1)) + total(get("/browse-brands", method="by_letter", q=pre + "e", size=1)) > 0:
+                print(f"[dsld] prefix {pre!r} has {total(j)} labels - splitting", flush=True)
+                queue = [pre + c for c in alphabet + " &'-."] + queue
+                break
             hs = hits(j)
             if not hs:
                 break
@@ -69,7 +84,7 @@ def brands():
                 b = s.get("brandName") or s.get("brand") or s.get("key") or s.get("name") or (h if isinstance(h, str) else None)
                 if b and b not in seen:
                     seen.add(b); yield b
-            if len(hs) < 1000:
+            if len(hs) < 1000 or frm + 1000 >= 10000:
                 break
             frm += 1000
 
