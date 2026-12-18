@@ -1,0 +1,11 @@
+-- Normalized per-100 g/ml nutrition (OFF nutriments + Gemini label reads) and Colombian front-of-pack seals.
+-- Rules: Res. 810/2021 as modified by Res. 2492/2022 (Tabla 17) and Res. 2066/2024 (industrial trans fats).
+-- Free sugars approximated by total sugars when added sugars are unknown (flag azucares_aprox_total).
+-- Infant formulas are exempt. Natural/unprocessed food exemptions still to be added (needs category model).
+-- Live definitions: cpdb.nutrition_100, cpdb.seals, cpdb.seals_final (created 2026-12-18; see LOG).
+-- Thresholds:
+--   sodio: >=1 mg/kcal, or >=300 mg/100 g (solids); drinks without energy >=40 mg/100 ml
+--   azucares libres: >=10% of kcal (4 kcal/g)
+--   grasas saturadas: >=10% of kcal (9 kcal/g)
+--   grasas trans: >=1% of kcal (9 kcal/g)
+--   edulcorante: any non-caloric/polyol sweetener in ingredients -> "CONTIENE EDULCORANTE"
