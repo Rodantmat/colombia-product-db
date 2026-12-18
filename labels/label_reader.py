@@ -65,15 +65,24 @@ def main():
     con = psycopg.connect(os.environ["DATABASE_URL"], autocommit=True)
     cur = con.cursor()
     cur.execute("""
-      SELECT p.ean, (SELECT array_agg(DISTINCT u) FROM cpdb.listings l, unnest(l.images) u WHERE l.ean=p.ean AND l.source NOT IN ('off','obf')) imgs
-      FROM cpdb.products p
-      WHERE p.ingredients IS NULL
-        AND NOT EXISTS (SELECT 1 FROM cpdb.label_reads r WHERE r.ean=p.ean)
-      ORDER BY p.n_sources DESC, random() LIMIT %s""", (LIMIT,))
+      SELECT * FROM (
+        SELECT p.ean, (SELECT array_agg(DISTINCT u) FROM cpdb.listings l, unnest(l.images) WITH ORDINALITY AS t(u, o)
+                       WHERE l.ean=p.ean AND (o > 1 OR l.source IN ('off','obf'))) imgs
+        FROM cpdb.products p
+        WHERE p.ingredients IS NULL
+          AND NOT EXISTS (SELECT 1 FROM cpdb.label_reads r WHERE r.ean=p.ean)
+      ) q WHERE imgs IS NOT NULL
+      ORDER BY random() LIMIT %s""", (LIMIT,))
     rows = cur.fetchall()
     stats = {"tin": 0, "tout": 0, "ok": 0, "done": 0}
 
     def work(row):
+        try:
+            _work(row)
+        except Exception as e:
+            print("skip", row[0], type(e).__name__, e, flush=True)
+
+    def _work(row):
         ean, imgs = row
         imgs = [u for u in (imgs or []) if u][:4]
         data = [d for d in (fetch_img(u) for u in imgs) if d]
@@ -86,6 +95,10 @@ def main():
         it, ot = um.get("promptTokenCount", 0), um.get("candidatesTokenCount", 0) + um.get("thoughtsTokenCount", 0)
         try:
             j = json.loads(res["candidates"][0]["content"]["parts"][0]["text"])
+            if isinstance(j, list):
+                j = next((x for x in j if isinstance(x, dict) and x.get("label_visible")), j[0] if j and isinstance(j[0], dict) else {})
+            if not isinstance(j, dict):
+                j = {"parse_error": True}
         except Exception:
             j = {"parse_error": True}
         with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as c2:
