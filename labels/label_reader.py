@@ -16,17 +16,25 @@ KEY = os.environ["GEMINI_API_KEY"]
 URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; colombia-product-db/1.0)"}
 
-PROMPT = """You are reading photos of ONE packaged product sold in Colombia (food, personal care or cleaning).
-Return ONLY JSON with these keys (null when not visible; never guess):
-{"label_visible": bool,            // true if an ingredients list or nutrition table is readable
- "ingredients": str|null,          // full ingredients / INCI list exactly as printed, original language
- "nutrition_basis": str|null,      // e.g. "100 g", "porcion 30 g"
- "nutrition": {"energy_kcal":num|null,"fat_g":num|null,"saturated_fat_g":num|null,"trans_fat_g":num|null,
-               "carbohydrates_g":num|null,"sugars_g":num|null,"added_sugars_g":num|null,"fiber_g":num|null,
-               "protein_g":num|null,"sodium_mg":num|null}|null,
- "warning_seals": [str],           // Colombian black octagons printed, e.g. "ALTO EN AZUCARES AÑADIDOS", "ALTO EN SODIO", "ALTO EN GRASAS SATURADAS", "CONTIENE EDULCORANTE", "ALTO EN GRASAS TRANS"
- "allergens": [str],               // as declared ("Contiene: ...")
+PROMPT = """You are reading photos of ONE packaged product sold in Colombia (food, drink, personal care or cleaning).
+Return ONLY one JSON object (null when not visible; never guess or compute missing values):
+{"label_visible": bool,               // true if an ingredients list or nutrition table is readable
+ "product_kind": "food"|"beverage"|"cosmetic"|"cleaning"|"baby_formula"|"supplement"|"pet"|"other",
+ "ingredients": str|null,             // full ingredients / INCI list exactly as printed, original language
+ "ingredient_percentages": {str: num}|null,  // only percentages printed in the list, e.g. {"cacao": 31}
+ "fruit_veg_nuts_legumes_pct": num|null,     // only if printed
+ "additives": [str],                  // additives as printed incl. INS/E numbers, e.g. "INS 211 benzoato de sodio"
+ "serving_size": str|null,            // e.g. "30 g", "1 vaso 250 ml"
+ "servings_per_pack": num|null,
+ "nutrition_per_100": {"basis":"100 g"|"100 ml","energy_kcal":num|null,"fat_g":num|null,"saturated_fat_g":num|null,
+       "trans_fat_g":num|null,"carbohydrates_g":num|null,"sugars_g":num|null,"added_sugars_g":num|null,
+       "fiber_g":num|null,"protein_g":num|null,"sodium_mg":num|null}|null,   // the "por 100 g / 100 ml" column
+ "nutrition_per_serving": {same keys}|null,  // the "por porción" column
+ "warning_seals": [str],              // black octagons printed: "EXCESO EN AZUCARES", "EXCESO EN SODIO", "EXCESO EN GRASAS SATURADAS", "CONTIENE EDULCORANTE", "EXCESO EN GRASAS TRANS", or older "ALTO EN ..." wording
+ "allergens": [str],                  // as declared ("Contiene: ...", "Puede contener: ...")
+ "claims_certifications": [str],      // printed seals/claims: organic certification, "sin gluten", vegano, kosher, halal, "sin azucar añadido", cruelty free, etc.
  "net_quantity": str|null,
+ "country_of_origin": str|null,
  "registro_sanitario": str|null}
 """
 
@@ -69,8 +77,8 @@ def main():
         SELECT p.ean, (SELECT array_agg(DISTINCT u) FROM cpdb.listings l, unnest(l.images) WITH ORDINALITY AS t(u, o)
                        WHERE l.ean=p.ean AND (o > 1 OR l.source IN ('off','obf'))) imgs
         FROM cpdb.products p
-        WHERE p.ingredients IS NULL
-          AND NOT EXISTS (SELECT 1 FROM cpdb.label_reads r WHERE r.ean=p.ean)
+        WHERE (p.ingredients IS NULL OR p.nutrition IS NULL OR NOT (p.nutrition ? 'per_100'))
+          AND NOT EXISTS (SELECT 1 FROM cpdb.label_reads r WHERE r.ean=p.ean AND r.model LIKE '%%:v2')
       ) q WHERE imgs IS NOT NULL
       ORDER BY random() LIMIT %s""", (LIMIT,))
     rows = cur.fetchall()
@@ -104,13 +112,17 @@ def main():
         with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as c2:
             k = c2.cursor()
             k.execute("""INSERT INTO cpdb.label_reads (ean, image_url, model, result, in_tokens, out_tokens)
-                       VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (ean, image_url) DO UPDATE SET result=EXCLUDED.result""",
-                      (ean, imgs[0], MODEL, json.dumps(j, ensure_ascii=False), it, ot))
-            good = bool(j.get("label_visible") and (j.get("ingredients") or j.get("nutrition")))
+                       VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (ean, image_url) DO UPDATE SET result=EXCLUDED.result, model=EXCLUDED.model, in_tokens=EXCLUDED.in_tokens, out_tokens=EXCLUDED.out_tokens, read_at=now()""",
+                      (ean, imgs[0], MODEL + ":v2", json.dumps(j, ensure_ascii=False), it, ot))
+            nut = {"per_100": j.get("nutrition_per_100"), "per_serving": j.get("nutrition_per_serving"),
+                   "serving_size": j.get("serving_size"), "servings_per_pack": j.get("servings_per_pack"),
+                   "fruit_veg_nuts_legumes_pct": j.get("fruit_veg_nuts_legumes_pct")}
+            has_nut = bool(j.get("nutrition_per_100") or j.get("nutrition_per_serving"))
+            good = bool(j.get("label_visible") and (j.get("ingredients") or has_nut))
             if good:
                 k.execute("""UPDATE cpdb.products SET ingredients=coalesce(%s, ingredients), nutrition=coalesce(%s::jsonb, nutrition),
                            seals=%s, allergens=%s, quantity=coalesce(quantity,%s), updated_at=now() WHERE ean=%s""",
-                          (j.get("ingredients"), json.dumps(j.get("nutrition")) if j.get("nutrition") else None,
+                          (j.get("ingredients"), json.dumps(nut) if has_nut else None,
                            j.get("warning_seals") or [], j.get("allergens") or [], j.get("net_quantity"), ean))
         stats["tin"] += it; stats["tout"] += ot; stats["done"] += 1; stats["ok"] += int(good)
         if stats["done"] % 25 == 0:
