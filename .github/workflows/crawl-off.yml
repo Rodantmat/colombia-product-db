@@ -17,6 +17,10 @@ jobs:
             url: https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz
           - id: obf
             url: https://static.openbeautyfacts.org/data/openbeautyfacts-products.jsonl.gz
+          - id: opf
+            url: https://static.openproductsfacts.org/data/openproductsfacts-products.jsonl.gz
+          - id: opff
+            url: https://static.openpetfoodfacts.org/data/openpetfoodfacts-products.jsonl.gz
     steps:
       - uses: actions/checkout@v4
       - name: Known barcodes from latest store crawl

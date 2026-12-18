@@ -14,9 +14,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - id: zapatoca
-            sitemap: https://www.mercadozapatoca.com/sitemap.xml
-            rx: "/p/"
           - id: alpina
             sitemap: https://alpina.com/sitemap.xml
             rx: "alpina\\.com/[a-z0-9-]+$"

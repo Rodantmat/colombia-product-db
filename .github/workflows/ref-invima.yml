@@ -1,0 +1,21 @@
+name: ref-invima
+# INVIMA sanitary registrations (datos.gov.co ui32-p9f2, CC BY-SA 4.0) - monthly; dataset updates mid-month.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "11 5 20 * *"
+permissions:
+  contents: write
+jobs:
+  invima:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: python crawler/invima.py invima.jsonl.gz
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="ref-invima-$(date -u +%Y%m%d)-${{ github.run_id }}"
+          gh release create "$TAG" invima.jsonl.gz invima.jsonl.gz.stats.json --title "$TAG" --notes "INVIMA RS/NSO registrations from datos.gov.co ui32-p9f2 (CC BY-SA 4.0)"
