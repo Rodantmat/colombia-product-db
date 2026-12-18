@@ -1,0 +1,28 @@
+name: crawl-dsld
+# NIH Dietary Supplement Label Database (CC0): supplements/vitamins with UPC + full Supplement Facts. Monthly.
+on:
+  workflow_dispatch:
+    inputs:
+      max_brands:
+        description: "limit brands (test)"
+        default: "1000000000"
+  schedule:
+    - cron: "17 7 3 * *"
+permissions:
+  contents: write
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - name: Crawl DSLD
+        run: python crawler/dsld.py dsld.jsonl.gz "${{ github.event.inputs.max_brands || '1000000000' }}"
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="raw-$(date -u +%Y%m%d)-${{ github.run_id }}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "NIH DSLD crawl (CC0), run ${{ github.run_id }}" || true
+          gh release upload "$TAG" dsld.jsonl.gz dsld.jsonl.gz.stats.json --clobber
