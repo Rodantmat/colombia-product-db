@@ -57,11 +57,6 @@
    "kind": "pharmacy"
   },
   {
-   "id": "pasteur",
-   "base": "https://www.farmaciaspasteur.com.co",
-   "kind": "pharmacy"
-  },
-  {
    "id": "cruzverde",
    "base": "https://www.cruzverde.com.co",
    "kind": "pharmacy"
@@ -115,6 +110,46 @@
    "id": "mercaldas",
    "base": "https://www.mercaldas.com",
    "kind": "supermarket"
+  },
+  {
+   "id": "tudrogueriavirtual",
+   "base": "https://www.tudrogueriavirtual.com",
+   "kind": "pharmacy"
+  },
+  {
+   "id": "mercacentro",
+   "base": "https://www.mercacentro.com",
+   "kind": "supermarket"
+  },
+  {
+   "id": "medipiel",
+   "base": "https://www.medipiel.com.co",
+   "kind": "beauty"
+  },
+  {
+   "id": "puppis",
+   "base": "https://www.puppis.com.co",
+   "kind": "pet"
+  },
+  {
+   "id": "easy",
+   "base": "https://www.easy.com.co",
+   "kind": "home"
+  },
+  {
+   "id": "cromantic",
+   "base": "https://www.cromantic.com",
+   "kind": "beauty"
+  },
+  {
+   "id": "santarosa",
+   "base": "https://www.santarosadroguerias.com",
+   "kind": "pharmacy"
+  },
+  {
+   "id": "fedco",
+   "base": "https://www.fedco.com.co",
+   "kind": "beauty"
   }
  ],
  "excluded": {
@@ -123,6 +158,34 @@
   "pricesmart": "robots.txt disallows bots",
   "surtimax": "Exito group, blocked",
   "superinter": "Exito group, blocked",
-  "mercadolibre": "public API now 403"
- }
+  "mercadolibre": "public API now 403",
+  "zapatoca": "Cloudflare bot challenge (403)",
+  "drogueriasanjorge": "robots.txt disallows ClaudeBot"
+ },
+ "shopify": [
+  {
+   "id": "farmalisto",
+   "base": "https://farmalisto.com.co"
+  },
+  {
+   "id": "pasteur",
+   "base": "https://www.farmaciaspasteur.com.co"
+  },
+  {
+   "id": "distripasteur",
+   "base": "https://distripasteur.com"
+  }
+ ],
+ "woocommerce": [
+  {
+   "id": "belalcazar",
+   "base": "https://supermercadobelalcazar.com.co",
+   "sku_is_ean": true
+  },
+  {
+   "id": "todoaseo",
+   "base": "https://www.todoaseo.com",
+   "sku_is_ean": false
+  }
+ ]
 }
