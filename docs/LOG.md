@@ -1,3 +1,6 @@
 # Work log
 
 - 2026-12-18: Repo created (public). VTEX crawler, source list (26 candidates), weekly crawl workflow with auto-probe, docs. Confirmed Éxito catalog API. Cloudflare account: R2 has only `melaleuca-orders-media`; no D1. DigitalOcean Postgres cluster currently ~75 GB in `defaultdb` (AlphaDog).
+- 2026-12-18 17:45 UTC: Crawl run #1 (50345014203): probe found 13 VTEX stores answering; 12 finished, Carulla still running. 100,174 listings, 46,546 unique barcodes (24,094 in ≥2 stores, 11,577 in ≥3); ~10,000 listings already carry ingredient text; image counts: 64% one photo, 36% two or more. Per store (unique EAN): Olímpica 20,633 · Jumbo 17,945 · Metro 17,945 (same catalog as Jumbo) · Locatel 11,167 · La Rebaja 6,575 · Megatiendas 5,671 · Mercado Colsubsidio 4,236 · Cafam 3,484 · Droguerías Colsubsidio 3,431 · D1 1,346 · Euro 466.
+- Éxito answers 403 to GitHub runner IPs (bot protection). Decision: do not route around it; Éxito stays out unless a permitted route appears. An unused hello-world worker `cpdb-relay` exists in Cloudflare (can be deleted).
+- DB: schema `cpdb` + tables created; DB user `cpdb_loader` (rights on schema cpdb only). R2 bucket `cpdb-thumbs` created. Loader workflow `load.yml` added (runs after each crawl; needs repo secret DATABASE_URL).
