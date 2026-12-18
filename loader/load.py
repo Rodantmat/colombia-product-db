@@ -11,7 +11,7 @@ COLS = ["source", "source_sku_id", "source_product_id", "ean", "name", "brand", 
 
 REBUILD = """
 WITH l AS (
-  SELECT * FROM cpdb.listings WHERE ean ~ '^[0-9]{8,14}$'
+  SELECT * FROM cpdb.listings WHERE cpdb.gtin_ok(ean)
 ), best AS (
   SELECT DISTINCT ON (ean) ean, name, brand, categories[1] AS category
   FROM l ORDER BY ean, length(coalesce(description,'')) DESC, crawled_at DESC
