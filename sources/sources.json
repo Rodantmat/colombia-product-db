@@ -1,0 +1,31 @@
+{
+  "_note": "Candidate sources. Platform 'vtex' entries are probed automatically each run; ones whose public catalog API answers are crawled. See docs/SOURCES.md.",
+  "vtex": [
+    {"id": "exito", "base": "https://www.exito.com", "kind": "supermarket"},
+    {"id": "carulla", "base": "https://www.carulla.com", "kind": "supermarket"},
+    {"id": "olimpica", "base": "https://www.olimpica.com", "kind": "supermarket"},
+    {"id": "jumbo", "base": "https://www.tiendasjumbo.co", "kind": "supermarket"},
+    {"id": "metro", "base": "https://www.tiendasmetro.co", "kind": "supermarket"},
+    {"id": "makro", "base": "https://tienda.makro.com.co", "kind": "wholesale"},
+    {"id": "euro", "base": "https://www.eurosupermercados.com.co", "kind": "supermarket"},
+    {"id": "larebaja", "base": "https://www.larebajavirtual.com", "kind": "pharmacy"},
+    {"id": "locatel", "base": "https://www.locatelcolombia.com", "kind": "pharmacy"},
+    {"id": "colsubsidio", "base": "https://www.drogueriascolsubsidio.com", "kind": "pharmacy"},
+    {"id": "cafam", "base": "https://www.drogueriascafam.com.co", "kind": "pharmacy"},
+    {"id": "pasteur", "base": "https://www.farmaciaspasteur.com.co", "kind": "pharmacy"},
+    {"id": "cruzverde", "base": "https://www.cruzverde.com.co", "kind": "pharmacy"},
+    {"id": "farmatodo", "base": "https://www.farmatodo.com.co", "kind": "pharmacy"},
+    {"id": "alkosto", "base": "https://www.alkosto.com", "kind": "hypermarket"},
+    {"id": "pricesmart", "base": "https://www.pricesmart.com", "kind": "wholesale"},
+    {"id": "d1", "base": "https://domicilios.tiendasd1.com", "kind": "discount"},
+    {"id": "ara", "base": "https://www.aratiendas.com", "kind": "discount"},
+    {"id": "isimo", "base": "https://www.isimo.com.co", "kind": "discount"},
+    {"id": "merqueo", "base": "https://merqueo.com", "kind": "online-grocer"},
+    {"id": "superinter", "base": "https://www.superinter.com.co", "kind": "supermarket"},
+    {"id": "surtimax", "base": "https://www.surtimax.com.co", "kind": "supermarket"},
+    {"id": "colsubsidio_mercado", "base": "https://www.mercadocolsubsidio.com", "kind": "supermarket"},
+    {"id": "zapatoca", "base": "https://www.mercadoszapatoca.com", "kind": "supermarket"},
+    {"id": "megatiendas", "base": "https://www.megatiendas.co", "kind": "supermarket"},
+    {"id": "justo", "base": "https://www.justoybueno.com", "kind": "discount"}
+  ]
+}
