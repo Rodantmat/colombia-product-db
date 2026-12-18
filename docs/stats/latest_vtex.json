@@ -1,14 +1,70 @@
 {
- "run_id": "50362253603",
- "at": "2026-12-18T18:47:38Z",
+ "run_id": "50365005402",
+ "at": "2026-12-18T19:01:50Z",
  "sources": [
   {
-   "source": "mercaldas",
-   "base": "https://www.mercaldas.com",
-   "categories": 271,
-   "skus": 9908,
-   "with_ean": 9532,
-   "finished_at": "2026-12-18T18:47:28+00:00"
+   "source": "puppis",
+   "base": "https://www.puppis.com.co",
+   "categories": 47,
+   "skus": 3259,
+   "with_ean": 3197,
+   "finished_at": "2026-12-18T18:54:26+00:00"
+  },
+  {
+   "source": "cromantic",
+   "base": "https://www.cromantic.com",
+   "categories": 38,
+   "skus": 2394,
+   "with_ean": 2384,
+   "finished_at": "2026-12-18T18:54:38+00:00"
+  },
+  {
+   "source": "tudrogueriavirtual",
+   "base": "https://www.tudrogueriavirtual.com",
+   "categories": 213,
+   "skus": 7399,
+   "with_ean": 3684,
+   "finished_at": "2026-12-18T19:01:34+00:00"
+  },
+  {
+   "source": "medipiel",
+   "base": "https://www.medipiel.com.co",
+   "categories": 33,
+   "skus": 1916,
+   "with_ean": 1909,
+   "finished_at": "2026-12-18T18:53:47+00:00"
+  },
+  {
+   "source": "fedco",
+   "base": "https://www.fedco.com.co",
+   "categories": 79,
+   "skus": 2375,
+   "with_ean": 274,
+   "finished_at": "2026-12-18T18:57:23+00:00"
+  },
+  {
+   "source": "santarosa",
+   "base": "https://www.santarosadroguerias.com",
+   "categories": 119,
+   "skus": 3607,
+   "with_ean": 3001,
+   "finished_at": "2026-12-18T18:57:35+00:00"
+  },
+  {
+   "source": "mercacentro",
+   "base": "https://www.mercacentro.com",
+   "categories": 133,
+   "skus": 8111,
+   "with_ean": 8110,
+   "finished_at": "2026-12-18T18:58:29+00:00"
+  },
+  {
+   "source": "easy",
+   "base": "https://www.easy.com.co",
+   "categories": 99,
+   "skus": 3345,
+   "with_ean": 3345,
+   "finished_at": "2026-12-18T18:55:19+00:00"
   }
  ],
  "probe": [
@@ -79,12 +135,6 @@
    "vtex": true
   },
   {
-   "id": "pasteur",
-   "base": "https://www.farmaciaspasteur.com.co",
-   "status": 404,
-   "vtex": false
-  },
-  {
    "id": "cruzverde",
    "base": "https://www.cruzverde.com.co",
    "status": 200,
@@ -111,7 +161,7 @@
   {
    "id": "isimo",
    "base": "https://www.isimo.com.co",
-   "status": "ConnectionError",
+   "status": "SSLError",
    "vtex": false
   },
   {
@@ -149,8 +199,56 @@
    "base": "https://www.mercaldas.com",
    "status": 200,
    "vtex": true
+  },
+  {
+   "id": "tudrogueriavirtual",
+   "base": "https://www.tudrogueriavirtual.com",
+   "status": 200,
+   "vtex": true
+  },
+  {
+   "id": "mercacentro",
+   "base": "https://www.mercacentro.com",
+   "status": 200,
+   "vtex": true
+  },
+  {
+   "id": "medipiel",
+   "base": "https://www.medipiel.com.co",
+   "status": 200,
+   "vtex": true
+  },
+  {
+   "id": "puppis",
+   "base": "https://www.puppis.com.co",
+   "status": 200,
+   "vtex": true
+  },
+  {
+   "id": "easy",
+   "base": "https://www.easy.com.co",
+   "status": 200,
+   "vtex": true
+  },
+  {
+   "id": "cromantic",
+   "base": "https://www.cromantic.com",
+   "status": 200,
+   "vtex": true
+  },
+  {
+   "id": "santarosa",
+   "base": "https://www.santarosadroguerias.com",
+   "status": 200,
+   "vtex": true
+  },
+  {
+   "id": "fedco",
+   "base": "https://www.fedco.com.co",
+   "status": 200,
+   "vtex": true
   }
  ],
- "total_skus": 9908,
- "total_with_ean": 9532
+ "total_skus": 32406,
+ "total_with_ean": 25904
 }
