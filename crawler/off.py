@@ -36,6 +36,22 @@ with urllib.request.urlopen(req, timeout=120) as resp, gzip.open(out, "wt", enco
             v = p.get(k)
             if v and v not in imgs:
                 imgs.append(v)
+        # Dumps carry no *_url fields: build selected-image URLs from the 'images' dict (front, ingredients, nutrition, packaging)
+        if not imgs and isinstance(p.get("images"), dict):
+            host = "images.openfoodfacts.org" if source.startswith("off") else (
+                "images.openbeautyfacts.org" if source == "obf" else "images.openproductsfacts.org" if source == "opf" else "images.openpetfoodfacts.org")
+            c13 = code.zfill(13) if len(code) <= 13 else code
+            folder = "/".join([c13[0:3], c13[3:6], c13[6:9], c13[9:]]) if len(code) > 8 else code
+            im = p["images"]
+            for kind in ("front", "ingredients", "nutrition", "packaging"):
+                for lang in ("es", "en", "fr", "pt", "de", "it", ""):
+                    key = f"{kind}_{lang}" if lang else kind
+                    v = im.get(key)
+                    if isinstance(v, dict) and v.get("rev"):
+                        u = f"https://{host}/images/products/{folder}/{key}.{v['rev']}.400.jpg"
+                        if u not in imgs:
+                            imgs.append(u)
+                        break
         rec = {
             "source": source, "source_sku_id": code, "source_product_id": code, "ean": code,
             "name": p.get("product_name_es") or p.get("product_name") or None,
