@@ -17,3 +17,9 @@
 - INVIMA loaded: 312,163 registrations. New cpdb.product_invima links products to official registrations from label reads and store spec fields: 5,074 products linked (447 from labels, 4,666 from store specs). Linking moved to loader/link_invima.py (runs last in cpdb-load).
 - Added INVIMA CUM drug registers (crawler/cum.py, dataset ids discovered via Socrata catalog) -> cpdb.invima_cum, so OTC medicines from pharmacies (e.g. La Rebaja "2019M-..." numbers) link too.
 - Alphadog cpdb-load now downloads ref assets by name (invima / cum) and runs load_cum + link_invima.
+
+## 2026-12-18 19:39 UTC — hourly realign
+- cpdb-load 19:23 OK: products 129,071 | listings 266,483 | INVIMA 312,163 | CUM drug rows 428,548 | products linked to INVIMA 9,445 (store_spec 5,189, store_spec_cum 3,849, label 487, label_cum 7) | ingredients 5,361 | nutrition 2,291.
+- New-store unique products: puppis 2,543, easy 2,175, mercaldas 1,894, mercacentro 1,331, cromantic 1,230, tudrogueriavirtual 828, medipiel 653, belalcazar 355; fedco/santarosa mostly internal codes (low value). todoaseo 0 (Store API closed) – drop.
+- New crawler/discover.py + discover-stores workflow probes sources/candidates.txt from GitHub runners (robots-aware, skips blocks). Run 1 found open catalogs: bellapiel, blushbar, pepeganga, farmaciasunion (VTEX), lavaquita (Shopify). Added and crawling. Closed/unknown platforms: cruzverde, makro, agrocampo, alkosto, homecenter, laika, mercamio, natura, yanbal (need sitemap/JSON-LD route later, check terms first). merqueo 403 (blocked - excluded).
+- crawl-shops now takes an 'only' input; farmalisto/pasteur/distripasteur still running (per-product barcode fetch at 1 req/s).
