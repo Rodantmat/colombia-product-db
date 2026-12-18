@@ -32,10 +32,13 @@ ON CONFLICT (ean) DO UPDATE SET name=EXCLUDED.name, brand=EXCLUDED.brand, catego
 """
 
 FILL_INGREDIENTS = """
-WITH s AS (SELECT DISTINCT ON (ean) ean, coalesce(specs->'Ingredientes'->>0, specs->>'ingredients_text') ing
-  FROM cpdb.listings WHERE ean IS NOT NULL
-   AND length(coalesce(specs->'Ingredientes'->>0, specs->>'ingredients_text',''))>15
-  ORDER BY ean, length(coalesce(specs->'Ingredientes'->>0, specs->>'ingredients_text')) DESC)
+WITH c AS (
+  SELECT ean, source,
+    coalesce(specs->'Ingredientes'->>0, specs->'Ingredientes:'->>0, specs->'Componentes Activos / Ingredientes'->>0,
+             specs->>'ingredients_text',
+             left(substring(description from '(?i)ingredientes?\\s*:\\s*([^\\n]{15,})'), 2000)) ing
+  FROM cpdb.listings WHERE ean IS NOT NULL AND cpdb.gtin_ok(ean)),
+s AS (SELECT DISTINCT ON (ean) ean, ing FROM c WHERE length(coalesce(ing,''))>15 ORDER BY ean, length(ing) DESC)
 UPDATE cpdb.products p SET ingredients=s.ing, updated_at=now() FROM s WHERE p.ean=s.ean AND p.ingredients IS NULL
 """
 
