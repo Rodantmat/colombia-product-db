@@ -10,3 +10,10 @@
 - Label reader v2 prompt (Yuka/Bobby Approved parity): nutrition per 100 g AND per serving, serving size, fruit/veg/nuts %, additives with INS numbers, claims/certifications (organic, sin gluten, vegano…), product kind, warning seals, allergens, country of origin.
 - Carulla crawl finished: 102,731 listings. Open Food Facts + Open Beauty Facts extract loaded (18,228 + 1,518). DB now 120,893 products / 222,651 listings / 584 MB. Ingredients 5,127, nutrition 2,233.
 - Source research (subagent): added Mercaldas (VTEX); new sitemap+JSON-LD crawler for Mercado Zapatoca (~8.9k products, gtin) and Alpina. Excluded by their own rules: Farmatodo (llms.txt forbids intensive scraping/model training), PriceSmart (robots.txt blocks bots), Mercado Libre (API 403), Éxito/Surtimax/Super Inter (block). No public catalog: Ara, Ísimo. Low priority: Alkosto (few groceries), Cruz Verde (no EAN), Makro (needs store context), Rappi (no EAN on public pages).
+
+## 2026-12-18 18:56 UTC
+- Added barcode checksum validation (cpdb.gtin_ok); loader now builds products only from valid GTIN-8/12/13/14. 3,392 invalid internal codes removed from products (listings kept). Products now 117,501.
+- New sources live: 8 VTEX stores (tudrogueriavirtual, mercacentro, medipiel, puppis, easy, cromantic, santarosa, fedco) crawling; new crawler/shop_woo.py for Shopify (farmalisto, pasteur, distripasteur) and WooCommerce (belalcazar, todoaseo) via crawl-shops.yml (weekly Wed).
+- INVIMA loaded: 312,163 registrations. New cpdb.product_invima links products to official registrations from label reads and store spec fields: 5,074 products linked (447 from labels, 4,666 from store specs). Linking moved to loader/link_invima.py (runs last in cpdb-load).
+- Added INVIMA CUM drug registers (crawler/cum.py, dataset ids discovered via Socrata catalog) -> cpdb.invima_cum, so OTC medicines from pharmacies (e.g. La Rebaja "2019M-..." numbers) link too.
+- Alphadog cpdb-load now downloads ref assets by name (invima / cum) and runs load_cum + link_invima.
