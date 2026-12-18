@@ -116,7 +116,7 @@ def main():
         if stats["done"] % 25 == 0:
             print(json.dumps(stats), flush=True)
 
-    with ThreadPoolExecutor(16) as ex:
+    with ThreadPoolExecutor(int(os.environ.get("THREADS", "48"))) as ex:
         list(ex.map(work, rows))
     tin, tout, ok = stats["tin"], stats["tout"], stats["ok"]
     n = len(rows)
