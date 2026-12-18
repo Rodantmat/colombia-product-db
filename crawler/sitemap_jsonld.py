@@ -14,10 +14,12 @@ S = requests.Session()
 S.headers.update({"User-Agent": "Mozilla/5.0 (compatible; colombia-product-db/1.0; +https://github.com/Rodantmat/colombia-product-db)"})
 
 
-def get(u):
+def get(u, verbose=False):
     for i in range(4):
         try:
             r = S.get(u, timeout=40)
+            if verbose:
+                print(f"GET {u} -> {r.status_code} {r.headers.get('content-type')} {r.content[:200]!r}", flush=True)
             if r.status_code == 200:
                 return r
             if r.status_code in (429, 500, 502, 503):
@@ -29,17 +31,17 @@ def get(u):
 
 
 def locs(u, depth=0):
-    r = get(u)
+    r = get(u, verbose=(depth == 0))
     if not r:
         return []
     txt = r.content
     if u.endswith(".gz"):
         txt = gzip.decompress(txt)
-    found = re.findall(rb"<loc>\s*([^<]+?)\s*</loc>", txt)
+    found = re.findall(rb"<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]]+?)\s*(?:\]\]>)?\s*</loc>", txt)
     urls = []
     for f in found:
         f = f.decode()
-        if (f.endswith(".xml") or f.endswith(".xml.gz")) and depth < 2:
+        if (".xml" in f.split("?")[0] or "sitemap" in f.lower()) and depth < 2:
             urls += locs(f, depth + 1)
         else:
             urls.append(f)
