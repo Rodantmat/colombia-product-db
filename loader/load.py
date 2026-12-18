@@ -50,7 +50,7 @@ FROM s WHERE p.ean=s.ean AND p.nutrition IS NULL
 def rows(path):
     with gzip.open(path, "rt", encoding="utf-8") as f:
         for line in f:
-            r = json.loads(line)
+            r = json.loads(line.replace("\\u0000", "").replace("\x00", ""))
             yield (r["source"], r["source_sku_id"], r.get("source_product_id"), r.get("ean"), r.get("name"),
                    r.get("brand"), r.get("categories") or [], r.get("link"), r.get("images") or [],
                    r.get("description"), json.dumps(r.get("specs") or {}, ensure_ascii=False),

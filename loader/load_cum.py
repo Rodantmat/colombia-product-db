@@ -14,7 +14,7 @@ with psycopg.connect(os.environ["DATABASE_URL"]) as con:
     n = 0
     with cur.copy("COPY cpdb.invima_cum (rs, rsnorm, expediente, producto, estado, titular, principio_activo, atc, data) FROM STDIN") as cp:
         for line in gzip.open(sys.argv[1], "rt", encoding="utf-8"):
-            d = json.loads(line)
+            d = json.loads(line.replace("\\u0000", "").replace("\x00", ""))
             cp.write_row((d.get("rs"), norm(d.get("rs")), d.get("expediente"), d.get("producto"),
                           d.get("estadoregistro") or d.get("estado_registro"), d.get("titular"),
                           d.get("principioactivo") or d.get("principio_activo"), d.get("atc"), json.dumps(d, ensure_ascii=False)))

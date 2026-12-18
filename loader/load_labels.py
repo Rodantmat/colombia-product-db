@@ -9,7 +9,7 @@ with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as con:
     n = good = 0
     for path in sys.argv[1:]:
         for line in gzip.open(path, "rt", encoding="utf-8"):
-            r = json.loads(line); j = r.get("result") or {}
+            r = json.loads(line.replace("\\u0000", "").replace("\x00", "")); j = r.get("result") or {}
             if not isinstance(j, dict):
                 continue
             cur.execute("""INSERT INTO cpdb.label_reads (ean, image_url, model, result, in_tokens, out_tokens)

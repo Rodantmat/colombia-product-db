@@ -14,7 +14,7 @@ with psycopg.connect(os.environ["DATABASE_URL"]) as con:
         seen = set()
         for path in sys.argv[1:]:
             for line in gzip.open(path, "rt", encoding="utf-8"):
-                d = json.loads(line)
+                d = json.loads(line.replace("\\u0000", "").replace("\x00", ""))
                 if not d.get("expediente") or d["expediente"] in seen:
                     continue
                 seen.add(d["expediente"])
