@@ -1,0 +1,46 @@
+name: crawl-off
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 9 1 * *"   # monthly
+permissions:
+  contents: write
+jobs:
+  off:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: off
+            url: https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz
+          - id: obf
+            url: https://static.openbeautyfacts.org/data/openbeautyfacts-products.jsonl.gz
+    steps:
+      - uses: actions/checkout@v4
+      - name: Known barcodes from latest store crawl
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh release list --limit 50 --json tagName -q '[.[] | select(.tagName|startswith("raw-"))][0].tagName')
+          mkdir -p raw && gh release download "$TAG" -D raw -p "*.jsonl.gz" || true
+          python - <<'PY'
+          import gzip, json, glob
+          s=set()
+          for f in glob.glob('raw/*.jsonl.gz'):
+              for l in gzip.open(f,'rt'):
+                  e=json.loads(l).get('ean')
+                  if e: s.add(e)
+          open('eans.txt','w').write('\n'.join(sorted(s)))
+          print(len(s),'known barcodes')
+          PY
+      - name: Stream ${{ matrix.id }} dump
+        run: python crawler/off.py "${{ matrix.id }}" "${{ matrix.url }}" "${{ matrix.id }}.jsonl.gz" eans.txt
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="raw-$(date -u +%Y%m%d)-${{ github.run_id }}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "Open Food/Beauty Facts extract (ODbL), run ${{ github.run_id }}" || true
+          gh release upload "$TAG" "${{ matrix.id }}.jsonl.gz" "${{ matrix.id }}.jsonl.gz.stats.json" --clobber
