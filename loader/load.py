@@ -1,0 +1,72 @@
+"""Load raw crawl files (JSONL.gz) into Postgres schema cpdb, then rebuild cpdb.products.
+
+Usage: python loader/load.py file1.jsonl.gz [file2 ...]
+Env: DATABASE_URL (user cpdb_loader, schema cpdb only)
+"""
+import gzip, json, os, sys
+import psycopg
+
+COLS = ["source", "source_sku_id", "source_product_id", "ean", "name", "brand", "categories", "link",
+        "images", "description", "specs", "price_cop", "seller", "crawled_at"]
+
+REBUILD = """
+WITH l AS (
+  SELECT * FROM cpdb.listings WHERE ean ~ '^[0-9]{8,14}$'
+), best AS (
+  SELECT DISTINCT ON (ean) ean, name, brand, categories[1] AS category
+  FROM l ORDER BY ean, length(coalesce(description,'')) DESC, crawled_at DESC
+), imgs AS (
+  -- one image per source first (different sources = independent fallbacks), then extra images
+  SELECT ean, array_agg(url ORDER BY rnk, src) AS urls FROM (
+    SELECT ean, source AS src, u.url, u.ord AS rnk
+    FROM l, unnest(images) WITH ORDINALITY AS u(url, ord)
+  ) x GROUP BY ean
+), nsrc AS (
+  SELECT ean, count(DISTINCT source) n FROM l GROUP BY ean
+)
+INSERT INTO cpdb.products (ean, name, brand, category, img1, img2, img3, n_sources, updated_at)
+SELECT b.ean, b.name, b.brand, b.category, i.urls[1], i.urls[2], i.urls[3], n.n, now()
+FROM best b JOIN imgs i USING (ean) JOIN nsrc n USING (ean)
+ON CONFLICT (ean) DO UPDATE SET name=EXCLUDED.name, brand=EXCLUDED.brand, category=EXCLUDED.category,
+  img1=EXCLUDED.img1, img2=EXCLUDED.img2, img3=EXCLUDED.img3, n_sources=EXCLUDED.n_sources, updated_at=now()
+"""
+
+
+def rows(path):
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        for line in f:
+            r = json.loads(line)
+            yield (r["source"], r["source_sku_id"], r.get("source_product_id"), r.get("ean"), r.get("name"),
+                   r.get("brand"), r.get("categories") or [], r.get("link"), r.get("images") or [],
+                   r.get("description"), json.dumps(r.get("specs") or {}, ensure_ascii=False),
+                   r.get("price_cop"), r.get("seller"), r.get("crawled_at"))
+
+
+def main():
+    with psycopg.connect(os.environ["DATABASE_URL"], autocommit=False) as con:
+        cur = con.cursor()
+        for path in sys.argv[1:]:
+            cur.execute("CREATE TEMP TABLE IF NOT EXISTS stg (LIKE cpdb.listings INCLUDING DEFAULTS) ON COMMIT DROP")
+            n = 0
+            with cur.copy(f"COPY stg ({','.join(COLS)}) FROM STDIN") as cp:
+                for r in rows(path):
+                    cp.write_row(r); n += 1
+            cur.execute(f"""INSERT INTO cpdb.listings ({','.join(COLS)})
+                SELECT DISTINCT ON (source, source_sku_id) {','.join(COLS)} FROM stg
+                ON CONFLICT (source, source_sku_id) DO UPDATE SET
+                {','.join(f'{c}=EXCLUDED.{c}' for c in COLS[2:])}""")
+            src = os.path.basename(path).split(".")[0]
+            cur.execute("""INSERT INTO cpdb.sources (id, platform, status, last_crawl, skus, with_ean)
+                SELECT %s, 'vtex', 'ok', now(), count(*), count(ean) FROM cpdb.listings WHERE source=%s
+                ON CONFLICT (id) DO UPDATE SET status='ok', last_crawl=now(), skus=EXCLUDED.skus, with_ean=EXCLUDED.with_ean""",
+                        (src, src))
+            con.commit()
+            print(f"{path}: {n} rows loaded", flush=True)
+        cur.execute(REBUILD)
+        con.commit()
+        cur.execute("SELECT (SELECT count(*) FROM cpdb.products), (SELECT count(*) FROM cpdb.listings), pg_size_pretty((SELECT sum(pg_total_relation_size(oid)) FROM pg_class WHERE relnamespace='cpdb'::regnamespace))")
+        print("products, listings, schema size:", cur.fetchone())
+
+
+if __name__ == "__main__":
+    main()
