@@ -43,9 +43,10 @@ UPDATE cpdb.products p SET ingredients=s.ing, updated_at=now() FROM s WHERE p.ea
 """
 
 FILL_OFF_NUTRITION = """
-WITH s AS (SELECT DISTINCT ON (ean) ean, specs->'nutriments' n FROM cpdb.listings
-  WHERE source IN ('off','obf') AND jsonb_typeof(specs->'nutriments')='object' AND specs->'nutriments'<>'{}' ORDER BY ean)
-UPDATE cpdb.products p SET nutrition=jsonb_build_object('per_100', s.n, 'source','openfoodfacts'), updated_at=now()
+WITH s AS (SELECT DISTINCT ON (ean) ean, specs->'nutriments' n, source AS src FROM cpdb.listings
+  WHERE source IN ('off','obf','usda') AND jsonb_typeof(specs->'nutriments')='object' AND specs->'nutriments'<>'{}'
+  ORDER BY ean, CASE source WHEN 'off' THEN 1 WHEN 'usda' THEN 2 ELSE 3 END)
+UPDATE cpdb.products p SET nutrition=jsonb_build_object('per_100', s.n, 'source', s.src), updated_at=now()
 FROM s WHERE p.ean=s.ean AND p.nutrition IS NULL
 """
 
