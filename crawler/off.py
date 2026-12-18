@@ -48,6 +48,8 @@ with urllib.request.urlopen(req, timeout=120) as resp, gzip.open(out, "wt", enco
                       "ingredients_text": p.get("ingredients_text_es") or p.get("ingredients_text"),
                       "allergens": p.get("allergens_tags"), "nutriscore": p.get("nutriscore_grade"),
                       "nova": p.get("nova_group"), "additives": p.get("additives_tags"),
+                      "traces": p.get("traces_tags"), "labels": p.get("labels_tags"),
+                      "analysis": p.get("ingredients_analysis_tags"), "categories_tags": p.get("categories_tags"),
                       "nutriments": {k: nm.get(k) for k in NUT if nm.get(k) is not None}},
             "measurement_unit": None, "unit_multiplier": None, "price_cop": None, "seller": None,
             "crawled_at": now,
