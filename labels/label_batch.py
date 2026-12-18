@@ -182,8 +182,21 @@ def collect():
                           "cost_usd": round(tin * PRICE_IN + tout * PRICE_OUT, 3)}), flush=True)
 
 
+def cancel():
+    con = db()
+    for (name,) in con.execute("SELECT name FROM cpdb.label_batches WHERE state IN ('pending','running')").fetchall():
+        try:
+            http("POST", f"{API}/v1beta/{name}:cancel", {})
+            con.execute("UPDATE cpdb.label_batches SET state='cancelled', done_at=now() WHERE name=%s", (name,))
+            print("cancelled", name, flush=True)
+        except SystemExit as e:
+            print("cancel failed", name, e, flush=True)
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "submit":
+    if sys.argv[1] == "cancel":
+        cancel()
+    elif sys.argv[1] == "submit":
         submit(int(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else "gemini-3.1-flash-lite")
     else:
         collect()
