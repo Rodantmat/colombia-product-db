@@ -13,9 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python crawler/invima.py invima.jsonl.gz
+      - run: python crawler/cum.py cum.jsonl.gz
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="ref-invima-$(date -u +%Y%m%d)-${{ github.run_id }}"
-          gh release create "$TAG" invima.jsonl.gz invima.jsonl.gz.stats.json --title "$TAG" --notes "INVIMA RS/NSO registrations from datos.gov.co ui32-p9f2 (CC BY-SA 4.0)"
+          gh release create "$TAG" invima.jsonl.gz invima.jsonl.gz.stats.json cum.jsonl.gz cum.jsonl.gz.stats.json --title "$TAG" --notes "INVIMA RS/NSO registrations from datos.gov.co ui32-p9f2 (CC BY-SA 4.0) + CUM drug registers"
