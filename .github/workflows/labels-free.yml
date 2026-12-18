@@ -1,0 +1,54 @@
+name: labels-free
+# Free-tier Gemini label reading (project cpdb-free, no billing). Runs daily right after Google's daily reset (midnight Pacific).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 8 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: labels-free
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install "psycopg[binary]" pillow
+      - name: Get store files and barcodes already read
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p raw prev
+          python - <<'PY'
+          import json, urllib.request, os
+          rels = json.load(urllib.request.urlopen("https://api.github.com/repos/Rodantmat/colombia-product-db/releases?per_page=100"))
+          latest = {}
+          for r in sorted(rels, key=lambda r: r["created_at"]):
+              for a in r["assets"]:
+                  if r["tag_name"].startswith("raw-") and a["name"].endswith(".jsonl.gz"):
+                      latest[a["name"]] = a["browser_download_url"]
+                  if r["tag_name"].startswith("labels-") and a["name"].endswith(".jsonl.gz"):
+                      urllib.request.urlretrieve(a["browser_download_url"], os.path.join("prev", r["tag_name"] + ".jsonl.gz"))
+          for n, u in latest.items():
+              urllib.request.urlretrieve(u, os.path.join("raw", n))
+          import gzip, glob
+          done = set()
+          for f in glob.glob("prev/*.jsonl.gz"):
+              for l in gzip.open(f, "rt"):
+                  done.add(json.loads(l)["ean"])
+          open("done.txt", "w").write("\n".join(done))
+          print(len(latest), "raw files;", len(done), "barcodes already read")
+          PY
+      - name: Read labels (free tier)
+        env:
+          GEMINI_FREE_API_KEY: ${{ secrets.GEMINI_FREE_API_KEY }}
+          MAX_MINUTES: "300"
+          THREADS: "4"
+        run: python labels/free_reader.py raw done.txt labels_free.jsonl.gz
+      - name: Publish results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="labels-$(date -u +%Y%m%d)-${{ github.run_id }}"
+          gh release create "$TAG" labels_free.jsonl.gz --title "$TAG" --notes "Free-tier label reads, run ${{ github.run_id }}"
