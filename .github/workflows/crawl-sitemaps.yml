@@ -15,7 +15,7 @@ jobs:
       matrix:
         include:
           - id: alpina
-            sitemap: https://alpina.com/sitemap.xml
+            sitemap: https://alpina.com/media/sitemap/sitemap_alpinabogota.xml
             rx: "alpina\\.com/[a-z0-9-]+$"
     steps:
       - uses: actions/checkout@v4
