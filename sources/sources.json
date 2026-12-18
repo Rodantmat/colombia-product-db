@@ -150,6 +150,26 @@
    "id": "fedco",
    "base": "https://www.fedco.com.co",
    "kind": "beauty"
+  },
+  {
+   "id": "bellapiel",
+   "base": "https://www.bellapiel.com.co",
+   "kind": "beauty"
+  },
+  {
+   "id": "pepeganga",
+   "base": "https://www.pepeganga.com",
+   "kind": "home"
+  },
+  {
+   "id": "blushbar",
+   "base": "https://www.blush-bar.com",
+   "kind": "beauty"
+  },
+  {
+   "id": "farmaciasunion",
+   "base": "https://www.farmaciasunion.com",
+   "kind": "pharmacy"
   }
  ],
  "excluded": {
@@ -174,6 +194,10 @@
   {
    "id": "distripasteur",
    "base": "https://distripasteur.com"
+  },
+  {
+   "id": "lavaquita",
+   "base": "https://www.lavaquita.co"
   }
  ],
  "woocommerce": [
