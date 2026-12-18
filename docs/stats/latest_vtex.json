@@ -1,70 +1,30 @@
 {
- "run_id": "50365005402",
- "at": "2026-12-18T19:01:50Z",
+ "run_id": "50373544712",
+ "at": "2026-12-18T19:42:35Z",
  "sources": [
   {
-   "source": "puppis",
-   "base": "https://www.puppis.com.co",
-   "categories": 47,
-   "skus": 3259,
-   "with_ean": 3197,
-   "finished_at": "2026-12-18T18:54:26+00:00"
+   "source": "pepeganga",
+   "base": "https://www.pepeganga.com",
+   "categories": 121,
+   "skus": 1877,
+   "with_ean": 1867,
+   "finished_at": "2026-12-18T19:42:14+00:00"
   },
   {
-   "source": "cromantic",
-   "base": "https://www.cromantic.com",
-   "categories": 38,
-   "skus": 2394,
-   "with_ean": 2384,
-   "finished_at": "2026-12-18T18:54:38+00:00"
+   "source": "blushbar",
+   "base": "https://www.blush-bar.com",
+   "categories": 59,
+   "skus": 1294,
+   "with_ean": 1293,
+   "finished_at": "2026-12-18T19:40:42+00:00"
   },
   {
-   "source": "tudrogueriavirtual",
-   "base": "https://www.tudrogueriavirtual.com",
-   "categories": 213,
-   "skus": 7399,
-   "with_ean": 3684,
-   "finished_at": "2026-12-18T19:01:34+00:00"
-  },
-  {
-   "source": "medipiel",
-   "base": "https://www.medipiel.com.co",
-   "categories": 33,
-   "skus": 1916,
-   "with_ean": 1909,
-   "finished_at": "2026-12-18T18:53:47+00:00"
-  },
-  {
-   "source": "fedco",
-   "base": "https://www.fedco.com.co",
-   "categories": 79,
-   "skus": 2375,
-   "with_ean": 274,
-   "finished_at": "2026-12-18T18:57:23+00:00"
-  },
-  {
-   "source": "santarosa",
-   "base": "https://www.santarosadroguerias.com",
-   "categories": 119,
-   "skus": 3607,
-   "with_ean": 3001,
-   "finished_at": "2026-12-18T18:57:35+00:00"
-  },
-  {
-   "source": "mercacentro",
-   "base": "https://www.mercacentro.com",
-   "categories": 133,
-   "skus": 8111,
-   "with_ean": 8110,
-   "finished_at": "2026-12-18T18:58:29+00:00"
-  },
-  {
-   "source": "easy",
-   "base": "https://www.easy.com.co",
-   "categories": 99,
-   "skus": 3345,
-   "with_ean": 3345,
-   "finished_at": "2026-12-18T18:55:19+00:00"
+   "source": "bellapiel",
+   "base": "https://www.bellapiel.com.co",
+   "categories": 35,
+   "skus": 446,
+   "with_ean": 446,
+   "finished_at": "2026-12-18T19:40:39+00:00"
   }
  ],
  "probe": [
@@ -161,7 +121,7 @@
   {
    "id": "isimo",
    "base": "https://www.isimo.com.co",
-   "status": "SSLError",
+   "status": "ConnectionError",
    "vtex": false
   },
   {
@@ -247,8 +207,32 @@
    "base": "https://www.fedco.com.co",
    "status": 200,
    "vtex": true
+  },
+  {
+   "id": "bellapiel",
+   "base": "https://www.bellapiel.com.co",
+   "status": 200,
+   "vtex": true
+  },
+  {
+   "id": "pepeganga",
+   "base": "https://www.pepeganga.com",
+   "status": 200,
+   "vtex": true
+  },
+  {
+   "id": "blushbar",
+   "base": "https://www.blush-bar.com",
+   "status": 200,
+   "vtex": true
+  },
+  {
+   "id": "farmaciasunion",
+   "base": "https://www.farmaciasunion.com",
+   "status": 200,
+   "vtex": false
   }
  ],
- "total_skus": 32406,
- "total_with_ean": 25904
+ "total_skus": 3617,
+ "total_with_ean": 3606
 }
