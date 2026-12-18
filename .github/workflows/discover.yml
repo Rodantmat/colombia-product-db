@@ -1,0 +1,18 @@
+name: discover-stores
+# Probe candidate stores (sources/candidates.txt) for public catalog APIs; respects robots.txt, skips blocked sites.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python crawler/discover.py sources/candidates.txt discover.json
+      - run: python -c "import json;[print(r['domain'],r.get('platform'),r.get('status'),r.get('note'),r.get('sample','')) for r in json.load(open('discover.json'))]" >> $GITHUB_STEP_SUMMARY
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "discover-$(date -u +%Y%m%d%H%M)" discover.json --title "store discovery" --notes "probe of sources/candidates.txt"
