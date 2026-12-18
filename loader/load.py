@@ -31,6 +31,21 @@ ON CONFLICT (ean) DO UPDATE SET name=EXCLUDED.name, brand=EXCLUDED.brand, catego
   img1=EXCLUDED.img1, img2=EXCLUDED.img2, img3=EXCLUDED.img3, n_sources=EXCLUDED.n_sources, updated_at=now()
 """
 
+FILL_INGREDIENTS = """
+WITH s AS (SELECT DISTINCT ON (ean) ean, coalesce(specs->'Ingredientes'->>0, specs->>'ingredients_text') ing
+  FROM cpdb.listings WHERE ean IS NOT NULL
+   AND length(coalesce(specs->'Ingredientes'->>0, specs->>'ingredients_text',''))>15
+  ORDER BY ean, length(coalesce(specs->'Ingredientes'->>0, specs->>'ingredients_text')) DESC)
+UPDATE cpdb.products p SET ingredients=s.ing, updated_at=now() FROM s WHERE p.ean=s.ean AND p.ingredients IS NULL
+"""
+
+FILL_OFF_NUTRITION = """
+WITH s AS (SELECT DISTINCT ON (ean) ean, specs->'nutriments' n FROM cpdb.listings
+  WHERE source IN ('off','obf') AND jsonb_typeof(specs->'nutriments')='object' AND specs->'nutriments'<>'{}' ORDER BY ean)
+UPDATE cpdb.products p SET nutrition=jsonb_build_object('per_100', s.n, 'source','openfoodfacts'), updated_at=now()
+FROM s WHERE p.ean=s.ean AND p.nutrition IS NULL
+"""
+
 
 def rows(path):
     with gzip.open(path, "rt", encoding="utf-8") as f:
@@ -57,12 +72,14 @@ def main():
                 {','.join(f'{c}=EXCLUDED.{c}' for c in COLS[2:])}""")
             src = os.path.basename(path).split(".")[0]
             cur.execute("""INSERT INTO cpdb.sources (id, platform, status, last_crawl, skus, with_ean)
-                SELECT %s, 'vtex', 'ok', now(), count(*), count(ean) FROM cpdb.listings WHERE source=%s
+                SELECT %s, CASE WHEN %s IN ('off','obf') THEN 'openfoodfacts' ELSE 'store' END, 'ok', now(), count(*), count(ean) FROM cpdb.listings WHERE source=%s
                 ON CONFLICT (id) DO UPDATE SET status='ok', last_crawl=now(), skus=EXCLUDED.skus, with_ean=EXCLUDED.with_ean""",
-                        (src, src))
+                        (src, src, src))
             con.commit()
             print(f"{path}: {n} rows loaded", flush=True)
         cur.execute(REBUILD)
+        cur.execute(FILL_INGREDIENTS)
+        cur.execute(FILL_OFF_NUTRITION)
         con.commit()
         cur.execute("SELECT (SELECT count(*) FROM cpdb.products), (SELECT count(*) FROM cpdb.listings), pg_size_pretty((SELECT sum(pg_total_relation_size(oid)) FROM pg_class WHERE relnamespace='cpdb'::regnamespace))")
         print("products, listings, schema size:", cur.fetchone())
