@@ -1,102 +1,14 @@
 {
- "run_id": "50345014203",
- "at": "2026-12-18T18:29:42Z",
+ "run_id": "50362253603",
+ "at": "2026-12-18T18:47:38Z",
  "sources": [
   {
-   "source": "larebaja",
-   "base": "https://www.larebajavirtual.com",
-   "categories": 493,
-   "skus": 8549,
-   "with_ean": 6935,
-   "finished_at": "2026-12-18T17:17:29+00:00"
-  },
-  {
-   "source": "colsubsidio_mercado",
-   "base": "https://www.mercadocolsubsidio.com",
-   "categories": 196,
-   "skus": 4237,
-   "with_ean": 4237,
-   "finished_at": "2026-12-18T17:27:52+00:00"
-  },
-  {
-   "source": "olimpica",
-   "base": "https://www.olimpica.com",
-   "categories": 242,
-   "skus": 22966,
-   "with_ean": 22799,
-   "finished_at": "2026-12-18T17:25:53+00:00"
-  },
-  {
-   "source": "euro",
-   "base": "https://www.eurosupermercados.com.co",
-   "categories": 806,
-   "skus": 536,
-   "with_ean": 466,
-   "finished_at": "2026-12-18T17:14:56+00:00"
-  },
-  {
-   "source": "locatel",
-   "base": "https://www.locatelcolombia.com",
-   "categories": 230,
-   "skus": 11412,
-   "with_ean": 11344,
-   "finished_at": "2026-12-18T17:30:00+00:00"
-  },
-  {
-   "source": "d1",
-   "base": "https://domicilios.tiendasd1.com",
-   "categories": 97,
-   "skus": 1363,
-   "with_ean": 1351,
-   "finished_at": "2026-12-18T17:23:05+00:00"
-  },
-  {
-   "source": "cafam",
-   "base": "https://www.drogueriascafam.com.co",
-   "categories": 130,
-   "skus": 3488,
-   "with_ean": 3486,
-   "finished_at": "2026-12-18T17:25:00+00:00"
-  },
-  {
-   "source": "jumbo",
-   "base": "https://www.tiendasjumbo.co",
-   "categories": 229,
-   "skus": 18924,
-   "with_ean": 18924,
-   "finished_at": "2026-12-18T17:18:44+00:00"
-  },
-  {
-   "source": "carulla",
-   "base": "https://www.carulla.com",
-   "categories": 421,
-   "skus": 102731,
-   "with_ean": 102470,
-   "finished_at": "2026-12-18T18:29:21+00:00"
-  },
-  {
-   "source": "metro",
-   "base": "https://www.tiendasmetro.co",
-   "categories": 229,
-   "skus": 18924,
-   "with_ean": 18924,
-   "finished_at": "2026-12-18T17:18:44+00:00"
-  },
-  {
-   "source": "colsubsidio",
-   "base": "https://www.drogueriascolsubsidio.com",
-   "categories": 102,
-   "skus": 3725,
-   "with_ean": 3432,
-   "finished_at": "2026-12-18T17:21:10+00:00"
-  },
-  {
-   "source": "megatiendas",
-   "base": "https://www.megatiendas.co",
-   "categories": 115,
-   "skus": 6050,
-   "with_ean": 6050,
-   "finished_at": "2026-12-18T17:30:38+00:00"
+   "source": "mercaldas",
+   "base": "https://www.mercaldas.com",
+   "categories": 271,
+   "skus": 9908,
+   "with_ean": 9532,
+   "finished_at": "2026-12-18T18:47:28+00:00"
   }
  ],
  "probe": [
@@ -179,20 +91,8 @@
    "vtex": false
   },
   {
-   "id": "farmatodo",
-   "base": "https://www.farmatodo.com.co",
-   "status": 200,
-   "vtex": false
-  },
-  {
    "id": "alkosto",
    "base": "https://www.alkosto.com",
-   "status": 404,
-   "vtex": false
-  },
-  {
-   "id": "pricesmart",
-   "base": "https://www.pricesmart.com",
    "status": 404,
    "vtex": false
   },
@@ -211,25 +111,13 @@
   {
    "id": "isimo",
    "base": "https://www.isimo.com.co",
-   "status": "SSLError",
+   "status": "ConnectionError",
    "vtex": false
   },
   {
    "id": "merqueo",
    "base": "https://merqueo.com",
    "status": 403,
-   "vtex": false
-  },
-  {
-   "id": "superinter",
-   "base": "https://www.superinter.com.co",
-   "status": 200,
-   "vtex": false
-  },
-  {
-   "id": "surtimax",
-   "base": "https://www.surtimax.com.co",
-   "status": 200,
    "vtex": false
   },
   {
@@ -255,8 +143,14 @@
    "base": "https://www.justoybueno.com",
    "status": "ConnectionError",
    "vtex": false
+  },
+  {
+   "id": "mercaldas",
+   "base": "https://www.mercaldas.com",
+   "status": 200,
+   "vtex": true
   }
  ],
- "total_skus": 202905,
- "total_with_ean": 200418
+ "total_skus": 9908,
+ "total_with_ean": 9532
 }
