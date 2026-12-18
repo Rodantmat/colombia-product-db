@@ -65,6 +65,28 @@ def products(html):
                     yield x
 
 
+def plain(html):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+
+
+def gallery(html, page, imgs):
+    """Add every product-gallery image on the page (Magento media/catalog, Shopify cdn) - back/label shots feed our own OCR.
+    One URL per distinct file name, keeping the largest-looking cache variant."""
+    from urllib.parse import urljoin
+    seen, out = {}, []
+    for x in list(imgs) + re.findall(r'(?:https?:)?//[^"' + "'" + r'\s)]+?/media/catalog/product/[^"' + "'" + r'\s)?]+\.(?:jpe?g|png|webp)', html, re.I) \
+            + re.findall(r'(?:https?:)?//cdn\.shopify\.com/[^"' + "'" + r'\s)?]+\.(?:jpe?g|png|webp)', html, re.I):
+        if not x:
+            continue
+        x = urljoin(page, x if not x.startswith("//") else "https:" + x)
+        key = x.rsplit("/", 1)[-1].lower()
+        if "placeholder" in key or "logo" in key:
+            continue
+        if key not in seen:
+            seen[key] = len(out); out.append(x)
+    return out[:12]
+
+
 urls = [u for u in locs(smap) if rx.search(u)][:MAX]
 print(f"[{source}] {len(urls)} product URLs", flush=True)
 n = ean_n = 0
@@ -78,11 +100,12 @@ with gzip.open(out, "wt", encoding="utf-8") as f:
         for p in products(r.text):
             code = str(p.get("gtin13") or p.get("gtin") or p.get("gtin12") or p.get("gtin8") or p.get("gtin14") or "").strip()
             if not code:
-                m = re.search(r"(?:UPC|EAN)\s*:?\s*(\d{8,14})", r.text)
+                m = re.search(r"(?:UPC|EAN|GTIN|C[oó]digo de barras)\s*:?\s*(\d{8,14})\b", plain(r.text), re.I)
                 code = m.group(1) if m else ""
             img = p.get("image")
             imgs = img if isinstance(img, list) else ([img] if img else [])
             imgs = [x.get("url") if isinstance(x, dict) else x for x in imgs]
+            imgs = gallery(r.text, u, imgs)
             br = p.get("brand"); br = br.get("name") if isinstance(br, dict) else br
             off = p.get("offers"); off = off[0] if isinstance(off, list) and off else off
             price = off.get("price") if isinstance(off, dict) else None
