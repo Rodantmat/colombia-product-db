@@ -1,22 +1,86 @@
 {
- "run_id": "50373544712",
- "at": "2026-12-18T19:42:35Z",
+ "run_id": "50851298819",
+ "at": "2026-12-21T18:16:56Z",
  "sources": [
   {
-   "source": "pepeganga",
-   "base": "https://www.pepeganga.com",
-   "categories": 121,
-   "skus": 1877,
-   "with_ean": 1867,
-   "finished_at": "2026-12-18T19:42:14+00:00"
+   "source": "larebaja",
+   "base": "https://www.larebajavirtual.com",
+   "categories": 493,
+   "skus": 8558,
+   "with_ean": 6943,
+   "finished_at": "2026-12-21T17:06:10+00:00"
+  },
+  {
+   "source": "colsubsidio_mercado",
+   "base": "https://www.mercadocolsubsidio.com",
+   "categories": 196,
+   "skus": 4237,
+   "with_ean": 4237,
+   "finished_at": "2026-12-21T17:14:47+00:00"
+  },
+  {
+   "source": "puppis",
+   "base": "https://www.puppis.com.co",
+   "categories": 47,
+   "skus": 3258,
+   "with_ean": 3196,
+   "finished_at": "2026-12-21T17:21:38+00:00"
+  },
+  {
+   "source": "olimpica",
+   "base": "https://www.olimpica.com",
+   "categories": 242,
+   "skus": 22537,
+   "with_ean": 22370,
+   "finished_at": "2026-12-21T17:08:45+00:00"
+  },
+  {
+   "source": "mercaldas",
+   "base": "https://www.mercaldas.com",
+   "categories": 271,
+   "skus": 10019,
+   "with_ean": 9645,
+   "finished_at": "2026-12-21T17:21:55+00:00"
+  },
+  {
+   "source": "euro",
+   "base": "https://www.eurosupermercados.com.co",
+   "categories": 806,
+   "skus": 536,
+   "with_ean": 466,
+   "finished_at": "2026-12-21T17:06:17+00:00"
+  },
+  {
+   "source": "cromantic",
+   "base": "https://www.cromantic.com",
+   "categories": 38,
+   "skus": 2377,
+   "with_ean": 2367,
+   "finished_at": "2026-12-21T17:22:17+00:00"
   },
   {
    "source": "blushbar",
    "base": "https://www.blush-bar.com",
    "categories": 59,
-   "skus": 1294,
-   "with_ean": 1293,
-   "finished_at": "2026-12-18T19:40:42+00:00"
+   "skus": 1204,
+   "with_ean": 1203,
+   "finished_at": "2026-12-21T17:27:39+00:00"
+  },
+  {
+   "source": "locatel",
+   "base": "https://www.locatelcolombia.com",
+   "categories": 230,
+   "skus": 11412,
+   "with_ean": 11344,
+   "finished_at": "2026-12-21T17:25:52+00:00"
+  },
+  {
+   "source": "tudrogueriavirtual",
+   "base": "https://www.tudrogueriavirtual.com",
+   "categories": 213,
+   "skus": 7386,
+   "with_ean": 3683,
+   "finished_at": "2026-12-21T17:18:55+00:00"
   },
   {
    "source": "bellapiel",
@@ -24,7 +88,111 @@
    "categories": 35,
    "skus": 446,
    "with_ean": 446,
-   "finished_at": "2026-12-18T19:40:39+00:00"
+   "finished_at": "2026-12-21T17:26:52+00:00"
+  },
+  {
+   "source": "d1",
+   "base": "https://domicilios.tiendasd1.com",
+   "categories": 97,
+   "skus": 1360,
+   "with_ean": 1348,
+   "finished_at": "2026-12-21T17:09:51+00:00"
+  },
+  {
+   "source": "cafam",
+   "base": "https://www.drogueriascafam.com.co",
+   "categories": 130,
+   "skus": 3479,
+   "with_ean": 3477,
+   "finished_at": "2026-12-21T17:10:41+00:00"
+  },
+  {
+   "source": "jumbo",
+   "base": "https://www.tiendasjumbo.co",
+   "categories": 229,
+   "skus": 18917,
+   "with_ean": 18917,
+   "finished_at": "2026-12-21T17:06:32+00:00"
+  },
+  {
+   "source": "pepeganga",
+   "base": "https://www.pepeganga.com",
+   "categories": 121,
+   "skus": 1442,
+   "with_ean": 1432,
+   "finished_at": "2026-12-21T17:29:40+00:00"
+  },
+  {
+   "source": "medipiel",
+   "base": "https://www.medipiel.com.co",
+   "categories": 33,
+   "skus": 1914,
+   "with_ean": 1907,
+   "finished_at": "2026-12-21T17:18:47+00:00"
+  },
+  {
+   "source": "fedco",
+   "base": "https://www.fedco.com.co",
+   "categories": 79,
+   "skus": 2378,
+   "with_ean": 276,
+   "finished_at": "2026-12-21T17:25:53+00:00"
+  },
+  {
+   "source": "carulla",
+   "base": "https://www.carulla.com",
+   "categories": 421,
+   "skus": 102751,
+   "with_ean": 102490,
+   "finished_at": "2026-12-21T18:16:36+00:00"
+  },
+  {
+   "source": "metro",
+   "base": "https://www.tiendasmetro.co",
+   "categories": 229,
+   "skus": 18917,
+   "with_ean": 18917,
+   "finished_at": "2026-12-21T17:06:22+00:00"
+  },
+  {
+   "source": "santarosa",
+   "base": "https://www.santarosadroguerias.com",
+   "categories": 119,
+   "skus": 3607,
+   "with_ean": 3581,
+   "finished_at": "2026-12-21T17:25:50+00:00"
+  },
+  {
+   "source": "mercacentro",
+   "base": "https://www.mercacentro.com",
+   "categories": 133,
+   "skus": 8157,
+   "with_ean": 8156,
+   "finished_at": "2026-12-21T17:20:32+00:00"
+  },
+  {
+   "source": "colsubsidio",
+   "base": "https://www.drogueriascolsubsidio.com",
+   "categories": 102,
+   "skus": 3752,
+   "with_ean": 3458,
+   "finished_at": "2026-12-21T17:09:53+00:00"
+  },
+  {
+   "source": "megatiendas",
+   "base": "https://www.megatiendas.co",
+   "categories": 115,
+   "skus": 6038,
+   "with_ean": 6038,
+   "finished_at": "2026-12-21T17:17:16+00:00"
+  },
+  {
+   "source": "easy",
+   "base": "https://www.easy.com.co",
+   "categories": 99,
+   "skus": 3345,
+   "with_ean": 3345,
+   "finished_at": "2026-12-21T17:22:42+00:00"
   }
  ],
  "probe": [
@@ -121,7 +289,7 @@
   {
    "id": "isimo",
    "base": "https://www.isimo.com.co",
-   "status": "ConnectionError",
+   "status": "SSLError",
    "vtex": false
   },
   {
@@ -233,6 +401,6 @@
    "vtex": false
   }
  ],
- "total_skus": 3617,
- "total_with_ean": 3606
+ "total_skus": 248027,
+ "total_with_ean": 239242
 }
